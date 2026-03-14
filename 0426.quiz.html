@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國安知識大挑戰 - 攻略版</title>
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --accent: #ff4b2b;
+            --bg-light: #fdfbfb;
+            --success: #00b09b;
+            --error: #e74c3c;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--primary);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-box {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: none;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4b2b, #ff416c);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 15px; }
+        .subtitle { color: #576574; margin-bottom: 35px; line-height: 1.6; font-size: 1rem; }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 0px #0d163a;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0px #0d163a; }
+
+        .options-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+
+        .opt-btn {
+            background: #f8f9fa;
+            border: 2px solid #eee;
+            padding: 18px;
+            border-radius: 16px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        /* 答題後的樣式 */
+        .opt-btn.correct { background: #e6f7f4; border-color: var(--success); color: var(--success); font-weight: bold; }
+        .opt-btn.wrong { background: #fdf2f2; border-color: var(--error); color: var(--error); opacity: 0.7; }
+        .opt-btn.disabled { pointer-events: none; }
+
+        /* 解析區塊 */
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9db;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 0.95rem;
+            border-left: 5px solid #f1c40f;
+            display: none;
+        }
+
+        .result-emoji { font-size: 5rem; margin-bottom: 20px; }
+        .more-info-box { margin-top: 30px; padding: 20px; background: #f0f7ff; border-radius: 16px; }
+
+        .page { display: none; }
+        .active { display: block; }
+        
+        #next-q-btn { margin-top: 20px; display: none; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="progress-box" id="progressBox">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="home-page" class="page active fade-in">
+        <h1>🛡️ 國家安全知識小挑戰！</h1>
+        <p class="subtitle">
+            你是國安小專家嗎？<br>
+            立即啟動挑戰，解鎖守護家園的核心知識！
+        </p>
+        <button class="btn" onclick="showFirstQuestion()">GO! 開始挑戰</button>
+    </div>
+
+    <div id="quiz-page" class="page">
+        <h3 id="question-title" style="text-align:left; margin-bottom:20px;"></h3>
+        <div class="options-list" id="options-list"></div>
+        
+        <div id="explanation-box" class="explanation fade-in">
+            <strong>💡 攻略解析：</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-q-btn" class="btn" onclick="toNextQuestion()">下一題</button>
+    </div>
+
+    <div id="result-page" class="page">
+        <div class="result-emoji" id="result-emoji"></div>
+        <h2 id="result-text"></h2>
+        <p id="score-summary"></p>
+        
+        <div class="more-info-box fade-in">
+            <p style="margin-top:0;">想變身國安達人？這裡有更多攻略！</p>
+            <a href="https://www.nsed.gov.hk" target="_blank" class="btn" style="background: var(--success); box-shadow: 0 4px 0px #008170;">
+                官方攻略傳送門
+            </a>
+        </div>
+        
+        <button class="btn" onclick="location.reload()" style="background: none; color: var(--primary); box-shadow: none; margin-top: 15px; border: 1px solid var(--primary);">
+            再戰一場
+        </button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            q: "《香港國安法》規定，香港特別行政區負有維護國家安全的甚麼義務？",
+            a: ["憲制責任", "非強制義務", "僅行政責任", "臨時性質"],
+            correct: 0,
+            desc: "維護國家主權、統一和領土完整是包括香港同胞在內的全中國人民的共同義務。"
+        },
+        {
+            q: "以下那一項不屬於《香港國安法》規定的四類罪行之一？",
+            a: ["分裂國家罪", "顛覆國家政權罪", "非法集會罪", "勾結外國或者境外勢力危害國家安全罪"],
+            correct: 2,
+            desc: "四類罪行包括：分裂國家、顛覆國家政權、恐怖活動、勾結外國或境外勢力危害國家安全。非法集會由其他本地法律規管。"
+        },
+        {
+            q: "根據法律，誰負責對香港特別行政區維護國家安全委員會的工作進行監督和問責？",
+            a: ["立法會", "中央人民政府", "高等法院", "國際法院"],
+            correct: 1,
+            desc: "香港國安委的工作不受特區任何其他機構干預，工作信息不予公開，決定不受司法覆核，並向中央政府負責。"
+        },
+        {
+            q: "維護國家安全應當堅持什麼原則？",
+            a: ["法治原則", "隨機處理", "以經濟為首", "僅限武裝干預"],
+            correct: 0,
+            desc: "法治原則包括尊重人權、罪刑法定、無罪推定以及一罪不能兩審等重要法律基礎。"
+        },
+        {
+            q: "《香港國安法》的解釋權屬於那一個機關？",
+            a: ["香港終審法院", "全國人民代表大會常務委員會", "行政長官", "保安局"],
+            correct: 1,
+            desc: "根據《香港國安法》第六十五條，本法的解釋權屬於全國人民代表大會常務委員會。"
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function showFirstQuestion() {
+        document.getElementById('home-page').classList.remove('active');
+        document.getElementById('quiz-page').classList.add('active', 'fade-in');
+        document.getElementById('progressBox').style.display = 'block';
+        updateQuestion();
+    }
+
+    function updateQuestion() {
+        const qData = quizData[currentIdx];
+        const titleEl = document.getElementById('question-title');
+        const listEl = document.getElementById('options-list');
+        const nextBtn = document.getElementById('next-q-btn');
+        const expBox = document.getElementById('explanation-box');
+        
+        // 重置 UI
+        nextBtn.style.display = 'none';
+        expBox.style.display = 'none';
+        
+        // 更新進度
+        const progress = (currentIdx / quizData.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+
+        titleEl.innerText = `${currentIdx + 1}. ${qData.q}`;
+        listEl.innerHTML = '';
+
+        qData.a.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'opt-btn fade-in';
+            btn.innerText = opt;
+            btn.onclick = () => handleAnswer(index, btn);
+            listEl.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(choice, clickedBtn) {
+        const qData = quizData[currentIdx];
+        const allButtons = document.querySelectorAll('.opt-btn');
+        const expBox = document.getElementById('explanation-box');
+        const expText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-q-btn');
+
+        // 鎖定所有按鈕
+        allButtons.forEach(btn => btn.classList.add('disabled'));
+
+        if(choice === qData.correct) {
+            clickedBtn.classList.add('correct');
+            score++;
+        } else {
+            clickedBtn.classList.add('wrong');
+            // 標示出正確答案
+            allButtons[qData.correct].classList.add('correct');
+        }
+
+        // 顯示解析與下一題按鈕
+        expText.innerText = qData.desc;
+        expBox.style.display = 'block';
+        nextBtn.style.display = 'block';
+        
+        // 自動滾動到底部看解析
+        setTimeout(() => {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }, 100);
+    }
+
+    function toNextQuestion() {
+        currentIdx++;
+        if(currentIdx < quizData.length) {
+            updateQuestion();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        document.getElementById('quiz-page').classList.remove('active');
+        document.getElementById('progressBox').style.display = 'none';
+        const resPage = document.getElementById('result-page');
+        resPage.classList.add('active', 'fade-in');
+
+        const emoji = document.getElementById('result-emoji');
+        const text = document.getElementById('result-text');
+        const summary = document.getElementById('score-summary');
+
+        summary.innerText = `戰績回報：${quizData.length} 題中成功答對了 ${score} 題！`;
+
+        if(score === quizData.length) {
+            emoji.innerText = "🔥";
+            text.innerText = "超強！你是國安MVP！";
+            text.style.color = "var(--success)";
+        } else {
+            emoji.innerText = "⚡";
+            text.innerText = "表現不錯，看過解析戰力再提升！";
+            text.style.color = "var(--primary)";
+        }
+    }
+</script>
+
+</body>
+</html>
+
